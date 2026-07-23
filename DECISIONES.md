@@ -1,7 +1,11 @@
 # DECISIONES (CP1) — máximo 10 líneas
+# DECISIONES (CP1) — máximo 10 líneas
 
-1.  **Entidades Identificadas**: `Cliente`, `Juguete`, `Pedido`.
-2.  **Cliente**: La pantalla de creación de pedidos (02-crear.png) permite seleccionar un cliente, lo que justifica la entidad `Cliente` con sus datos personales.
-3.  **Juguete**: La misma pantalla de creación muestra una selección de juguetes, implicando una entidad `Juguete` con su catálogo (nombre, precio, stock).
-4.  **Pedido**: Las tres pantallas giran en torno al `Pedido`. La de listado (01-listado.png) y detalle (03-detalle.png) muestran información de pedidos existentes.
-5.  **Relaciones**: Un `Pedido` necesita un `ClienteID` y un `JugueteID` como claves foráneas. Esto se ve en la pantalla de creación, donde se asocian un cliente y un juguete para registrar una transacción (pedido).
+Responda: ¿qué entidades identificó en las pantallas y por qué se relacionan
+así? Sea concreto: qué vio en cada pantalla que lo llevó a cada campo y a
+cada clave foránea.
+1. En `01-listado.png` veo el catálogo: Juguete con nombre, precio, stock y estado → entidad `Juguete`.
+2. En `02-crear.png` elijo Cliente (nombre/cédula), Juguete, Cantidad y Total (con 10% desde 5 uds) → nace el `Pedido`.
+3. En `03-detalle.png` cada fila muestra Cliente, Juguete, Cant., Total, Estado (PENDIENTE/ENTREGADO/CANCELADO).
+4. Relación: `Pedido` guarda `ClienteID` y `JugueteID` (FK) porque un pedido siempre pertenece a un cliente y a un juguete.
+5. Campos de `Cliente` (Nombre, Cedula, Telefono) salen del selector “+ Nuevo cliente” / ficha del cliente en crear.

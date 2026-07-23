@@ -14,5 +14,7 @@ type Cliente struct {
 
 	Nombre   string `gorm:"size:120;not null" json:"nombre"`
 	Cedula   string `gorm:"size:10;uniqueIndex;not null" json:"cedula"`
+	Correo   string `gorm:"size:120;not null" json:"correo"`
 	Telefono string `gorm:"size:20;not null" json:"telefono"`
+
 }

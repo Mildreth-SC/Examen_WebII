@@ -16,9 +16,9 @@ import (
 //   - Observe que el service recibe TRES repositories: necesita consultar
 //     Juguete y Cliente para validar, y actualizar Juguete al cancelar.
 type PedidoService struct {
-	pedidos   storage.PedidoRepository
+	pedidos  storage.PedidoRepository
 	juguetes storage.JugueteRepository
-	clientes     storage.ClienteRepository
+	clientes storage.ClienteRepository
 }
 
 func NuevoPedidoService(
@@ -27,9 +27,9 @@ func NuevoPedidoService(
 	clientes storage.ClienteRepository,
 ) *PedidoService {
 	return &PedidoService{
-		pedidos:   pedidos,
+		pedidos:  pedidos,
 		juguetes: juguetes,
-		clientes:     clientes,
+		clientes: clientes,
 	}
 }
 
@@ -40,24 +40,72 @@ func NuevoPedidoService(
 // TODO: al crear, el stock del juguete se descuenta (mire la pantalla 01
 // antes y después de crear un pedido; R5 es la operación inversa).
 func (s *PedidoService) Crear(a *models.Pedido) error {
-	// TODO: implementar.
-	return ErrNoImplementado
+	if a.Cantidad == 0 {
+		return ErrDatosInvalidos
+	}
+
+	juguete, ok := s.juguetes.ObtenerPorID(a.JugueteID)
+	if !ok || !juguete.Activo {
+		return ErrReferenciaInvalida
+	}
+
+	if _, ok := s.clientes.ObtenerPorID(a.ClienteID); !ok {
+		return ErrReferenciaInvalida
+	}
+
+	if a.Cantidad > juguete.Stock {
+		return ErrStockInsuficiente
+	}
+
+	total := float64(a.Cantidad) * juguete.PrecioUnitario
+	if a.Cantidad >= 5 {
+		total *= 0.9 // 10% de descuento desde 5 unidades
+	}
+	a.Total = total
+	a.Estado = models.EstadoPendiente
+
+	if err := s.pedidos.Crear(a); err != nil {
+		return err
+	}
+
+	juguete.Stock -= a.Cantidad
+	return s.juguetes.Actualizar(&juguete)
 }
 
 func (s *PedidoService) ObtenerPorID(id uint) (models.Pedido, error) {
-	// TODO: implementar.
-	return models.Pedido{}, ErrNoImplementado
+	a, ok := s.pedidos.ObtenerPorID(id)
+	if !ok {
+		return models.Pedido{}, ErrNoEncontrado
+	}
+	return a, nil
 }
 
 func (s *PedidoService) Listar() ([]models.Pedido, error) {
-	// TODO: implementar.
-	return nil, ErrNoImplementado
+	return s.pedidos.Listar()
 }
 
 // Cancelar cancela un pedido aplicando R4 y R5.
 // TODO (R4): solo se puede cancelar un pedido en estado PENDIENTE.
 // TODO (R5): al cancelar, la cantidad se repone al stock del juguete.
 func (s *PedidoService) Cancelar(id uint) error {
-	// TODO: implementar.
-	return ErrNoImplementado
+	pedido, ok := s.pedidos.ObtenerPorID(id)
+	if !ok {
+		return ErrNoEncontrado
+	}
+
+	if pedido.Estado != models.EstadoPendiente {
+		return ErrEstadoInvalido
+	}
+
+	pedido.Estado = models.EstadoCancelado
+	if err := s.pedidos.Actualizar(&pedido); err != nil {
+		return err
+	}
+
+	juguete, ok := s.juguetes.ObtenerPorID(pedido.JugueteID)
+	if !ok {
+		return ErrReferenciaInvalida
+	}
+	juguete.Stock += pedido.Cantidad
+	return s.juguetes.Actualizar(&juguete)
 }

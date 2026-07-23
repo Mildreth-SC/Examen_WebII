@@ -1,8 +1,6 @@
 package storage
 
 import (
-	"errors"
-
 	"gorm.io/gorm"
 
 	"github.com/joancema/examen-jugueteria/internal/models"
@@ -23,21 +21,23 @@ func NuevoPedidoGORM(db *gorm.DB) *PedidoGORM {
 }
 
 func (r *PedidoGORM) Crear(a *models.Pedido) error {
-	// TODO: implementar.
-	return errors.New("TODO: implementar Crear")
+	return r.db.Create(a).Error
 }
 
 func (r *PedidoGORM) ObtenerPorID(id uint) (models.Pedido, bool) {
-	// TODO: implementar.
-	return models.Pedido{}, false
+	var a models.Pedido
+	if err := r.db.First(&a, id).Error; err != nil {
+		return models.Pedido{}, false
+	}
+	return a, true
 }
 
 func (r *PedidoGORM) Listar() ([]models.Pedido, error) {
-	// TODO: implementar.
-	return nil, errors.New("TODO: implementar Listar")
+	var lista []models.Pedido
+	err := r.db.Find(&lista).Error
+	return lista, err
 }
 
 func (r *PedidoGORM) Actualizar(a *models.Pedido) error {
-	// TODO: implementar.
-	return errors.New("TODO: implementar Actualizar")
+	return r.db.Save(a).Error
 }
